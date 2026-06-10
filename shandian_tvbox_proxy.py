@@ -35,13 +35,14 @@ class ShandianClient:
     def categories(self):
         data = self.upstream_json("/Category")
         return [
-            {"type_id": item.get("type_en", ""), "type_name": item.get("type_name", "")}
+            {"type_id": str(item.get("type_en", "")).lower(), "type_name": item.get("type_name", "")}
             for item in data
             if item.get("type_en") and int(item.get("type_status", 1)) == 1
         ]
 
     def list_videos(self, type_id, page):
-        path = "/vod/?ac=list&class=" + urllib.parse.quote(type_id or "MOVIE")
+        class_id = str(type_id or "movie").lower()
+        path = "/vod/?ac=list&class=" + urllib.parse.quote(class_id)
         path += "&page=" + urllib.parse.quote(str(page or 1))
         return convert_list(self.upstream_json(path))
 
@@ -300,7 +301,7 @@ class Handler(BaseHTTPRequestHandler):
     def handle_vod(self, params):
         ac = first(params, "ac")
         wd = first(params, "wd")
-        ids = first(params, "ids")
+        ids = first(params, "ids") or first(params, "id")
         page = first(params, "pg") or first(params, "page") or "1"
         type_id = (
             first(params, "t")
@@ -312,7 +313,7 @@ class Handler(BaseHTTPRequestHandler):
             or first(params, "class")
         )
 
-        if ac == "detail" and ids:
+        if ids:
             self.write_json(client.detail(ids, self.public_base()))
         elif wd:
             self.write_json(client.search(wd, page))
