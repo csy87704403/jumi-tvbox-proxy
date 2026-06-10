@@ -183,7 +183,7 @@ def convert_list(data):
 
     return {
         "code": 1,
-        "msg": "list",
+        "msg": "数据列表",
         "page": int(data.get("pageindex") or data.get("page") or 1),
         "pagecount": int(data.get("totalpage") or data.get("pagecount") or 1),
         "limit": len(items) or 20,
@@ -218,7 +218,15 @@ def convert_detail(data, public_base):
         "vod_play_from": "$$$".join(source_names),
         "vod_play_url": "$$$".join(source_urls),
     }
-    return {"code": 1, "msg": "list", "list": [vod]}
+    return {
+        "code": 1,
+        "msg": "数据列表",
+        "page": 1,
+        "pagecount": 1,
+        "limit": 1,
+        "total": 1,
+        "list": [vod],
+    }
 
 
 def build_episode_urls(episodes, video_name, line, public_base):
@@ -226,16 +234,7 @@ def build_episode_urls(episodes, video_name, line, public_base):
     for ep in episodes:
         ep_title = str(ep.get("title") or "play")
         raw = str(ep.get("url") or "")
-        play_title = video_name + "-" + ep_title
-        url = (
-            public_base
-            + "/play?src="
-            + urllib.parse.quote(raw, safe="")
-            + "&title="
-            + urllib.parse.quote(play_title, safe="")
-            + "&line="
-            + urllib.parse.quote(line or parse_line(raw), safe="")
-        )
+        url = public_base + "/play?src=" + urllib.parse.quote(raw, safe="")
         rows.append(ep_title + "$" + url)
     return "#".join(rows)
 
@@ -320,7 +319,7 @@ class Handler(BaseHTTPRequestHandler):
         elif type_id:
             self.write_json(client.list_videos(type_id, page))
         else:
-            self.write_json({"code": 1, "msg": "list", "class": client.categories(), "list": []})
+            self.write_json({"code": 1, "msg": "数据列表", "class": client.categories(), "list": []})
 
     def handle_play(self, params):
         src = first(params, "src")
