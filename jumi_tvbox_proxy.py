@@ -342,13 +342,18 @@ class Handler(BaseHTTPRequestHandler):
         wd = first(params, "wd")
         ids = first(params, "ids")
         page = first(params, "pg") or first(params, "page") or "1"
-        type_id = first(params, "t") or first(params, "type") or first(params, "class")
+        type_id = (
+            first(params, "t")
+            or first(params, "type")
+            or first(params, "type_id")
+            or first(params, "class")
+        )
 
         if ac == "detail" and ids:
             self.write_json(client.detail(ids, self.public_base()))
         elif wd:
             self.write_json(client.search(wd, page))
-        elif ac == "list" and type_id:
+        elif type_id:
             self.write_json(client.list_videos(type_id or "movie", page))
         else:
             self.write_json({"code": 1, "msg": "数据列表", "class": client.categories(), "list": []})
